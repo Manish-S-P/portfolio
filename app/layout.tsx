@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bowlby_One, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import Providers from "@/components/Providers";
 import Loader from "@/components/Loader";
@@ -14,6 +14,11 @@ export const metadata: Metadata = {
   title: { default: "Manish S P · Software Engineer", template: "%s · Manish S P" },
   description:
     "Manish S P is a computer science student at Dayananda Sagar University in Bengaluru, building across the full stack and learning AI and LLMs.",
+};
+
+// Tints the Android status bar and Chrome toolbar to match the page.
+export const viewport: Viewport = {
+  themeColor: "#c8232c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

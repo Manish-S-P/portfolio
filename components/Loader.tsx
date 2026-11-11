@@ -19,7 +19,7 @@ export default function Loader() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[99] animate-gone motion-reduce:hidden">
       <div className="absolute inset-0 flex animate-lift flex-col items-center justify-center gap-7 bg-yellow text-red">
-        <div className="flex font-display text-[clamp(54px,13vw,180px)] leading-[.9] tracking-[-.01em]">
+        <div className="flex font-display text-[11.5vw] sm:text-[clamp(54px,13vw,180px)] leading-[.9] tracking-[-.01em]">
           {LETTERS.map((ch, i) => (
             <span
               key={i}

@@ -3,7 +3,7 @@ import Reveal from "./Reveal";
 
 export default function About() {
   return (
-    <section id="about" className="gutter -mt-[30px] bg-yellow pt-[140px] pb-[130px] text-ink">
+    <section id="about" className="gutter -mt-[30px] bg-yellow pt-[100px] pb-20 sm:pt-[140px] sm:pb-[130px] text-ink">
       <div className="mx-auto max-w-[1160px]">
         <p className="label text-red">01 · About</p>
         <Reveal>

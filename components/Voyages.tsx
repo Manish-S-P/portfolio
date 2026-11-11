@@ -74,8 +74,8 @@ export default function Voyages() {
   }, [pinned]);
 
   return (
-    <section id="journey" ref={secRef} className="relative border-t-3 border-ink motion-safe:min-[700px]:h-[300vh]">
-      <div className="gutter top-0 flex min-h-screen flex-col justify-start pt-24 pb-[60px] motion-safe:min-[700px]:sticky">
+    <section id="journey" ref={secRef} className="relative border-t-3 border-ink motion-safe:min-[700px]:h-[300svh]">
+      <div className="gutter top-0 flex flex-col justify-start pt-20 pb-20 min-[700px]:min-h-svh min-[700px]:pt-24 min-[700px]:pb-[60px] motion-safe:min-[700px]:sticky">
         <div className="mx-auto w-full max-w-[1160px]">
           <p className="label text-yellow">02 · Journey</p>
           <h2 className="section-title mt-[18px] text-yellow">Voyages so far</h2>

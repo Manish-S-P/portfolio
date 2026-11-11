@@ -19,13 +19,13 @@ export default function Projects() {
   };
 
   return (
-    <section id="projects" className="gutter border-t-3 border-ink bg-yellow py-[130px] text-ink">
+    <section id="projects" className="gutter border-t-3 border-ink bg-yellow py-20 sm:py-[130px] text-ink">
       <div className="mx-auto max-w-[1160px]">
         <p className="label text-red">03 · Projects</p>
         <h2 className="section-title mt-[18px]">My projects</h2>
         <div
           onMouseLeave={() => setHover(false)}
-          className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-[26px]"
+          className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] sm:mt-14 gap-[26px]"
         >
           {PROJECTS.map((p) => (
             <Reveal key={p.slug} className="flex">
@@ -37,7 +37,7 @@ export default function Projects() {
                 onMouseMove={onMove}
                 onClick={() => router.push(`/work/${p.slug}`)}
                 data-clickable
-                className="flex flex-1 flex-col rounded-[28px] border-3 border-ink px-7 pt-[30px] pb-7 shadow-h8 transition-[translate,rotate,box-shadow] duration-[350ms] ease-bounce hover:-translate-y-2 hover:-rotate-1 hover:shadow-h14"
+                className="flex flex-1 flex-col rounded-[28px] border-3 border-ink px-[22px] pt-[26px] pb-6 shadow-h8 sm:px-7 sm:pt-[30px] sm:pb-7 transition-[translate,rotate,box-shadow] duration-[350ms] ease-bounce hover:-translate-y-2 hover:-rotate-1 hover:shadow-h14"
                 style={{ background: p.bg, color: p.fg }}
               >
                 <div className="flex justify-between gap-3.5 font-mono text-[11px] tracking-[.12em] uppercase">
@@ -70,7 +70,7 @@ export default function Projects() {
                       target="_blank"
                       rel="noopener"
                       onClick={(e) => e.stopPropagation()}
-                      className="text-sm font-bold underline decoration-2 underline-offset-4"
+                      className="py-2.5 text-sm font-bold underline decoration-2 underline-offset-4"
                     >
                       {l.k} ↗
                     </a>
