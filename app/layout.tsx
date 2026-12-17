@@ -1,33 +1,38 @@
 import type { Metadata } from "next";
-import { Bowlby_One, Instrument_Sans, JetBrains_Mono } from "next/font/google";
-import Providers from "@/components/Providers";
-import Loader from "@/components/Loader";
-import NavPill from "@/components/NavPill";
-import Footer from "@/components/Footer";
+import localFont from "next/font/local";
+import Cursor from "@/components/Cursor";
 import "./globals.css";
 
-const bowlby = Bowlby_One({ variable: "--font-bowlby", weight: "400", subsets: ["latin"] });
-const instrument = Instrument_Sans({ variable: "--font-instrument", weight: ["400", "500", "600", "700"], subsets: ["latin"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", weight: "500", subsets: ["latin"] });
+// Archivo variable font (weight 100–900, width 62–125%), self-hosted so builds never depend on Google Fonts.
+const archivo = localFont({
+  src: [
+    { path: "./fonts/archivo-latin-wdth-normal.woff2", style: "normal" },
+    { path: "./fonts/archivo-latin-wdth-italic.woff2", style: "italic" },
+  ],
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+  variable: "--font-archivo",
+});
 
 export const metadata: Metadata = {
-  title: { default: "Manish S P · Software Engineer", template: "%s · Manish S P" },
-  description:
-    "Manish S P is a computer science student at Dayananda Sagar University in Bengaluru, building across the full stack and learning AI and LLMs.",
+  metadataBase: new URL("https://manishsp.vercel.app"),
+  title: "Manish S P, Software Engineer",
+  description: "Software engineer in Bengaluru building web applications end to end. Projects: StashIT, Coastly and Night Crew.",
+  openGraph: { title: "Manish S P, Software Engineer", description: "Software engineer in Bengaluru building web applications end to end.", type: "website" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// Runs before first paint: marks JS as available and plays the intro once per browser session.
+const boot = `{const d=document.documentElement;d.classList.add("js");try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!location.hash&&location.pathname==="/"&&!sessionStorage.getItem("seen")){d.classList.add("pre");sessionStorage.setItem("seen","1")}}catch(e){}}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bowlby.variable} ${instrument.variable} ${jetbrains.variable}`}>
-      <body className="font-sans">
-        <Providers>
-          <Loader />
-          <NavPill />
-          <div className="overflow-x-clip">
-            {children}
-            <Footer />
-          </div>
-        </Providers>
+    <html lang="en" className={archivo.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
+      <body>
+        {children}
+        <Cursor />
       </body>
     </html>
   );

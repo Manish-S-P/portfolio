@@ -1,89 +1,109 @@
 "use client";
-
-import { useState } from "react";
-import { RESUME } from "@/lib/content";
-import { INTRO_DELAY, introPlayed } from "@/lib/intro";
-import { scrollToId } from "@/lib/scroll";
-import Sticker from "./Sticker";
-import Typewriter from "./Typewriter";
-
-const pill =
-  "rounded-full border-3 border-ink px-[26px] py-4 text-base font-bold text-ink shadow-h5 transition-[translate,rotate,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-h8 active:translate-y-[3px] active:shadow-h2";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { clamp, reducedMotion, useClock } from "@/lib/useClock";
 
 export default function Hero() {
-  // Entrance timings assume the loader is covering the page. Captured once so
-  // re-renders don't restart the animations.
-  const [base] = useState(() => (introPlayed() ? 0 : INTRO_DELAY));
-  const [top, setTop] = useState<"card" | "badge" | null>(null);
-  const delay = (s: number) => Math.max(0, base + s - INTRO_DELAY);
-  const at = (s: number, dur = 0.8) => ({
-    animationDelay: `${delay(s)}s`,
-    animationDuration: `${dur}s`,
-  });
+  const hero = useRef<HTMLElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const nm = useRef<HTMLDivElement>(null);
+  const nameEl = useRef<HTMLHeadingElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
+  const counter = useRef<HTMLSpanElement>(null);
+  const [lines, setLines] = useState<string[]>(["Manish S P"]);
+  const [lit, setLit] = useState(false);
+  const clock = useClock();
+
+  // one line on wide screens, two on phones, sized to fit the screen
+  useLayoutEffect(() => {
+    const fit = () => {
+      const next = innerWidth < 600 ? ["Manish", "S P"] : ["Manish S P"];
+      setLines((cur) => (cur.length === next.length ? cur : next));
+      const n = nameEl.current, g = glow.current;
+      if (!n || !g) return;
+      n.style.fontSize = g.style.fontSize = "100px";
+      const w = Math.max(...[...n.querySelectorAll(".ln>span")].map((x) => x.getBoundingClientRect().width));
+      const k = n.querySelectorAll(".ln").length;
+      const fs = Math.min((100 * (innerWidth * 0.9 - 16)) / w, (innerHeight * (k > 1 ? 0.36 : 0.3)) / (0.9 * k), 260);
+      n.style.fontSize = g.style.fontSize = fs.toFixed(1) + "px";
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(document.body);
+    return () => ro.disconnect();
+  }, [lines.length]);
+
+  useEffect(() => {
+    const reduce = reducedMotion();
+    const pre = document.documentElement.classList.contains("pre");
+
+    // intro counter (the curtain itself is timed in CSS so it can never get stuck)
+    if (pre && counter.current) {
+      const t0 = performance.now();
+      const up = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1000);
+        counter.current!.textContent = String(Math.round(100 * (1 - (1 - k) ** 3)));
+        if (k < 1) requestAnimationFrame(up);
+      };
+      requestAnimationFrame(up);
+    }
+    const litTimer = setTimeout(() => setLit(true), pre ? 2300 : 1100);
+
+    // a soft light follows the cursor (or drifts on its own); the name tilts with a real mouse and fades as you scroll
+    let tx = 0.5, ty = 0.42, sx = 0.5, sy = 0.42, mouse = false, raf = 0;
+    const t0 = performance.now();
+    const onMove = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; mouse = true; tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; };
+    addEventListener("pointermove", onMove, { passive: true });
+    const loop = (now: number) => {
+      const h = hero.current, inn = inner.current, g = glow.current, box = nm.current;
+      if (h && inn && g && box && scrollY < h.offsetHeight) {
+        const p = clamp(scrollY / (h.offsetHeight - innerHeight));
+        if (!mouse && !reduce) { const t = (now - t0) / 1000; tx = 0.5 + Math.sin(t * 0.55) * 0.3; ty = 0.45 + Math.sin(t * 0.8) * 0.12; }
+        sx += (tx - sx) * 0.07; sy += (ty - sy) * 0.07;
+        const r = box.getBoundingClientRect();
+        g.style.setProperty("--mx", (sx * innerWidth - r.left).toFixed(1) + "px");
+        g.style.setProperty("--my", (sy * innerHeight - r.top).toFixed(1) + "px");
+        const base = `translateY(${(-p * 40).toFixed(1)}px) scale(${(1 + p * 0.22).toFixed(4)})`;
+        // stay 2D (crisp text) unless the mouse is tilting it
+        inn.style.transform = mouse && !reduce
+          ? `perspective(1400px) ${base} rotateX(${((0.5 - sy) * 7).toFixed(2)}deg) rotateY(${((sx - 0.5) * 9).toFixed(2)}deg)`
+          : p ? base : "none";
+        inn.style.opacity = Math.max(0, 1 - p * 1.3).toFixed(3);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { clearTimeout(litTimer); cancelAnimationFrame(raf); removeEventListener("pointermove", onMove); };
+  }, []);
+
+  const name = lines.map((l, i) => (
+    <span className="ln" key={l}><span style={{ "--d": `${i * 0.12}s` } as React.CSSProperties}>{l}</span></span>
+  ));
 
   return (
-    <section
-      id="top"
-      className="gutter relative flex min-h-[max(100vh,680px)] flex-col justify-center overflow-hidden pt-[130px] pb-20"
-    >
-      <p className="label mb-[18px] animate-up text-yellow" style={at(2.8, 0.7)}>
-        Software engineer · Bengaluru
-      </p>
-      <h1
-        className="relative z-[6] animate-up font-display text-[clamp(84px,19vw,300px)] leading-[.86] font-normal tracking-[.01em] text-yellow"
-        style={{
-          ...at(2.85, 0.9),
-          WebkitTextStroke: "clamp(3px,.5vw,7px) #1B1512",
-          paintOrder: "stroke fill",
-          textShadow: "clamp(4px,.7vw,10px) clamp(4px,.7vw,10px) 0 #1B1512",
-        }}
-      >
-        MANISH
-        <br />S P<span className="text-cream">.</span>
-      </h1>
-      <p className="mt-[30px] animate-up text-[clamp(24px,3vw,40px)] leading-[1.2] font-semibold" style={at(3)}>
-        <Typewriter />
-      </p>
-      <div className="mt-9 flex animate-up flex-wrap gap-3.5" style={at(3.1)}>
-        <button type="button" onClick={() => scrollToId("projects")} className={`${pill} bg-yellow hover:-rotate-2`}>
-          See my work →
-        </button>
-        <a href={RESUME} download="ManishSP_Resume.pdf" className={`${pill} bg-cream hover:rotate-2`}>
-          Résumé ↓
-        </a>
-      </div>
-
-      <Sticker
-        className="top-[max(11%,96px)] right-[3%]"
-        onTop={top === "card"}
-        onGrab={() => setTop("card")}
-        delay={delay(3.3)}
-      >
-        <div className="w-[clamp(120px,13vw,230px)] rotate-6 animate-float rounded-2xl border-3 border-ink bg-cream px-[9px] pt-[9px] pb-3 shadow-h6">
-          <div
-            className="aspect-video rounded-[9px] border-[2.5px] border-ink bg-cover bg-center [image-rendering:pixelated]"
-            style={{ backgroundImage: "url('/ocean-pixel.png')" }}
-          />
-          <div className="mx-0.5 mt-2 font-mono text-[10px] tracking-[.12em] text-ink uppercase">
-            Grand Line · wish you were here
+    <>
+      <div className="intro" aria-hidden="true"><span className="ic" ref={counter}>0</span><span className="in">Manish S P, portfolio</span></div>
+      <header className={lit ? "hero lit" : "hero"} id="top" ref={hero}>
+        <div className="pin">
+          <div className="grid-fade" aria-hidden="true" />
+          <div className="inner" ref={inner}>
+            <div className="nm" ref={nm}>
+              <h1 className="word" id="name" aria-label="Manish S P" ref={nameEl}>{name}</h1>
+              <div className="word glow" aria-hidden="true" ref={glow}>{name}</div>
+            </div>
+            <p className="sub">I love building software, from the first idea <em>to production.</em></p>
+            <div className="hbtns"><a className="hb solid" href="#work">See my work</a><a className="hb" href="#contact">Get in touch</a></div>
+          </div>
+          <div className="hbar">
+            <span>Software engineer in Bengaluru<b>{clock}</b></span>
+            <div className="cue" aria-hidden="true" />
+            <div className="badge" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><defs><path id="circ" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" /></defs><text fontSize="11.5" fontWeight="600" letterSpacing="2.4" fill="currentColor"><textPath href="#circ">OPEN TO WORK ✦ CLASS OF 2027 ✦ </textPath></text></svg>
+              <b>↓</b>
+            </div>
           </div>
         </div>
-      </Sticker>
-      <Sticker
-        className="top-[46%] right-[20%]"
-        onTop={top === "badge"}
-        onGrab={() => setTop("badge")}
-        delay={delay(3.45)}
-      >
-        <div className="flex size-[132px] -rotate-10 flex-col items-center justify-center gap-1 rounded-full border-3 border-ink bg-yellow text-center text-ink shadow-h6">
-          <span className="size-2.5 rounded-full bg-red" />
-          <span className="font-display text-[19px] leading-none">
-            READY
-            <br />
-            TO WORK
-          </span>
-        </div>
-      </Sticker>
-    </section>
+      </header>
+    </>
   );
 }

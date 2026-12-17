@@ -1,28 +1,34 @@
 # Manish S P · Portfolio
 
-Next.js (App Router) + TypeScript + Tailwind CSS v4 + framer-motion. Built from `../design_handoff_portfolio`.
+Personal portfolio built with **Next.js (App Router) + TypeScript**, animated with **GSAP**. Every page is statically generated, so the site is plain HTML at runtime.
+
+Live: https://manishsp.vercel.app
 
 ```bash
+npm install
 npm run dev     # http://localhost:3000
-npm run build
+npm run build   # production build
 ```
 
 ## Where things live
 
-- `lib/content.ts`: all copy and data (projects, case studies, skills, interests, links)
-- `app/page.tsx`: home, all sections in order
-- `app/work/[slug]/page.tsx`: case studies, statically generated from `CASES`
-- `app/globals.css`: design tokens (colours, hard shadows, easings, keyframes) and the custom cursor
-- `components/`: one file per section, plus `Loader`, `NavPill`, `Sticker`, `HoverPreview`, `PixelSkull`, `Reveal`
+- `lib/content.ts`: all copy and data: projects, case studies, timeline, stack, interests, links. Most edits happen here.
+- `app/page.tsx`: the home page, sections in order.
+- `app/work/[slug]/page.tsx`: one case study page per entry in `CASES`, generated at build time (`/work/stashit`, `/work/coastly`, `/work/nightcrew`).
+- `components/`: one file per section (`Hero`, `About`, `Work`, `Stack`, `Interests`, `Contact`) plus small pieces (`Deck`, `ProjectVisual`, `SequenceDiagram`, `Cursor`).
+- `app/globals.css`: design tokens and all styles.
+- `app/fonts/`: Archivo variable font (weight and width axes), self-hosted.
+- `public/`: the StashIT product video and the interest pictures.
+
+## Adding a project
+
+1. Add a card to `PROJECTS` and a case study to `CASES` in `lib/content.ts`, using the same `id`.
+2. Add its links to `LINKS` (an empty string hides that button).
+3. Add a small illustration for its card in `components/ProjectVisual.tsx`.
+
+A case study with `wip` set shows only the problem and a work-in-progress note.
 
 ## Notes
 
-- The loader plays once per full page load (`lib/intro.ts`); coming back from a case study skips it.
-- Voyages pins only at ≥700px with motion allowed. Otherwise the cards stack and show fully yellow.
-- `prefers-reduced-motion` disables the loader, typewriter, marquee, and pinned voyage.
-
-## TODO before launch
-
-- Springer paper URL, contract explorer URL and real repo URLs in `lib/content.ts` (the `href: "#"` entries)
-- Project screenshots: put them in `public/` and set `image` on each project for the hover preview
-- Open Graph image
+- The intro curtain plays once per browser session; reduced motion turns it and the other animations off.
+- The case study diagram (`SequenceDiagram`) puts each lane on two half-columns, so arrows start and end on a lane's centre line.

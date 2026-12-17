@@ -1,311 +1,136 @@
-// All copy and data for the site. Edit here, not in components.
+// All copy and data for the site. Edit here; pages and components read from this file.
 
-export const GITHUB = "https://github.com/Manish-S-P";
-export const LINKEDIN = "https://www.linkedin.com/in/manish-s-p-99505b1a7/";
-export const EMAIL = "manishslg759@gmail.com";
-// Lives at public/resume.pdf
-export const RESUME = "/resume.pdf";
+export type Lane = [name: string, detail: string];
+/** [from lane, to lane, label]. from === to draws a step inside one lane. */
+export type Step = [from: number, to: number, label: string];
 
-export const ROLES = [
-  "software engineer",
-  "full-stack developer",
-  "frontend developer",
-  "backend developer",
-  "student of AI & LLMs",
-  "Yakshagana artist",
+export type Case = {
+  id: string;
+  name: string;
+  tag: string;
+  acc: string;
+  bg: string;
+  light?: boolean;
+  summary: string;
+  meta: [string, string][];
+  stack: string[];
+  lanes: Lane[];
+  steps: Step[];
+  cap: string;
+  problem: string;
+  approach: string;
+  role: string;
+  learnTitle?: string;
+  learn: string[];
+  video?: { src: string; poster: string; label: string };
+  /** When set, the case study shows only the problem and this notice. */
+  wip?: string;
+};
+
+/** Project links. An empty value hides that button. live = deployed website, github = repository. */
+export const LINKS: Record<string, { live: string; github: string }> = {
+  stashit:{live:'https://stashit-node.pages.dev/',github:'https://github.com/Manish-S-P/StashIt-Node'},
+  coastly:{live:'',github:'https://github.com/Manish-S-P/Blockchain-Based-Bluecarbon-MRV-System'},
+  nightcrew:{live:'',github:''}
+};
+
+export const CASES: Case[] = [
+ {id:'stashit',name:'StashIT',tag:'Live',acc:'#2b59ff',bg:'radial-gradient(120% 90% at 100% 0,#4d7cff,#1a3fd6 55%,#0f2a9e)',
+  summary:'Temporary file sharing with no accounts: a stash is just a name and a password.',
+  meta:[['Role','Solo, design to deployment'],['Status','Live on Cloudflare Pages and Render'],['Type','Personal project']],
+  stack:['React','Cloudflare Pages','Node.js','Express','Render','MongoDB','Cloudflare R2'],
+  lanes:[['Browser','React on Cloudflare Pages'],['API','Express on Render'],['MongoDB','Stash records'],['Cloudflare R2','File storage']],
+  steps:[[0,1,'Stash name and password'],[1,2,'Find stash, check password'],[1,0,'Access token'],[0,1,'Ask for an upload link'],[1,0,'Short-lived signed link'],[0,3,'Upload the file straight to storage'],[1,1,'Remove stash after expiry or first download']],
+  cap:'Request flow for opening a stash and uploading a file.',
+  video:{src:'/media/stashit-demo.mp4',poster:'/media/stashit-demo-poster.jpg',label:'StashIT product video: creating a stash with a title, password and timer'},
+  problem:'Moving a file between devices or to a friend usually means signing in somewhere or emailing it to yourself. Tools like dontpad solve this for text, but nothing that simple existed for files.',
+  approach:'No sign-up at all. Anyone with the same name and password opens the same stash, uploads up to 100 MB, and picks how long it lives, from one minute to seven days, with an optional burn-after-read mode.',
+  role:'I designed the API and data model, built the backend, and deployed the frontend on Cloudflare Pages and the backend on Render.',
+  learn:['Files never pass through my server. Signed links let the browser upload to and download from R2 directly, which keeps a small Render instance fast.','The password is checked once and swapped for a token, so later requests do not resend it.','Every stash expires by design, so cleanup is part of the core flow, not an afterthought.','I rebuilt the backend more than once, from Spring Boot to FastAPI to Node.js, as I worked out what the product actually needed.']},
+ {id:'coastly',name:'Coastly',tag:'Team project',acc:'#1f8a63',bg:'radial-gradient(120% 90% at 100% 100%,#1f8a63,#0f5a46 55%,#073a2d)',
+  summary:'Satellite-backed monitoring of coastal restoration, turned into blockchain carbon credits.',
+  meta:[['Role','Integrated the four layers'],['Status','Running on the Polygon Amoy testnet'],['Type','Team project with a research paper']],
+  stack:['React','Vite','Node.js','Solidity','ERC-721','Polygon Amoy','Google Earth Engine'],
+  lanes:[['Frontend','React and Vite'],['Backend','Node.js'],['ML service','Google Earth Engine'],['Blockchain','Solidity on Polygon']],
+  steps:[[0,1,'Register a restoration site'],[1,2,'Request analysis for the site'],[2,2,'Estimate carbon from satellite imagery'],[2,1,'Carbon estimate'],[1,3,'Mint the credit as an ERC-721 token'],[3,0,'Credit appears in the public registry']],
+  cap:'How a restoration site becomes a verifiable carbon credit.',
+  problem:'Blue carbon projects such as mangrove restoration need monitoring, reporting and verification before their credits can be trusted. Done by hand, that process is slow, costly and hard to audit.',
+  approach:'Satellite data and an ML pipeline estimate stored carbon for a site, and each verified result is minted as a unique token on-chain, so anyone can trace a credit back to its source. The system runs as four independently deployed services.',
+  role:'I integrated the React frontend, Node backend, smart contracts and ML service so data flows end to end, and co-authored the research paper.',
+  learn:['Keeping the four services independent let each be deployed and changed on its own, but it made the contracts between them the hardest part to get right.','Putting credits on-chain gives every credit a public, tamper-evident history.','Working against a testnet kept development free and safe to repeat.']},
+ {id:'nightcrew',name:'Night Crew',tag:'In progress',acc:'#ff9f0a',bg:'radial-gradient(120% 90% at 100% 0,#5a3a12,#1d1d1f 62%)',
+  summary:'A team of AI agents that fixes safe code-quality issues overnight and opens a pull request only when the fix passes SonarQube.',
+  meta:[['Role','Solo, design and build'],['Status','In progress'],['Type','Personal project']],
+  stack:['TypeScript','Node.js','Omega agent runtime','Tirion coding agent','SonarQube Cloud','GitHub API','Discord webhooks'],
+  lanes:[['Scout','Picks issues'],['Fixer','Writes the fix'],['Gatekeeper','Checks it'],['Reporter','Morning report']],
+  steps:[[0,0,'Pull open SonarQube issues, keep only the safe ones'],[0,1,'Next issue in the queue'],[1,1,'New branch, coding agent writes the fix'],[1,2,'Push the branch'],[2,2,'Wait for the SonarQube check'],[2,1,'Failed: one retry, then drop it'],[2,3,'Passed: pull request opened'],[3,3,'Send the morning report: fixed, failed, needs you']],
+  cap:'One issue moving through the crew. Every agent saves its progress after each step.',
+  problem:'Every codebase collects small quality issues: unused code, missing null checks, minor smells. They are easy to fix but nobody has time, so they pile up until the quality gate starts failing.',
+  approach:'Four agents with one job each work through the backlog unattended. Only low-risk issue types are touched, every fix lives on its own branch, and nothing reaches a pull request until SonarQube passes it. A person still reviews and merges.',
+  role:'Solo. I designed the agent pipeline and am building it in TypeScript on the Omega agent runtime, with Tirion as the coding agent that writes each fix.',
+  wip:'This project is still being built. The approach, architecture and results will be added here once it is complete.',
+  learnTitle:'Design decisions.',
+  learn:['The quality check is the gate, not the AI. A fix that has not passed SonarQube never becomes a pull request.','Each agent saves its progress after every step, so if the machine restarts mid-run the crew resumes without redoing finished work.','The agents never stop to ask a question. Anything risky or failed is skipped and listed in the report for a person to handle.','Every step writes a timestamped log line, so a whole night of work can be audited in the morning.']}
 ];
+
+export const EMAIL = "manishslg759@gmail.com";
+export const GITHUB = "https://github.com/Manish-S-P";
+export const LINKEDIN = "https://www.linkedin.com/in/manish-s-p-99505b1a7";
 
 export const NAV = [
-  { label: "About", id: "about" },
-  { label: "Journey", id: "journey" },
-  { label: "Work", id: "projects" },
-  { label: "Skills", id: "skills" },
-  { label: "Contact", id: "contact" },
+  { href: "/#about", label: "About" },
+  { href: "/#work", label: "Work" },
+  { href: "/#stack", label: "Stack" },
+  { href: "/#play", label: "Interests" },
 ];
 
-export const MARQUEE = ["SOFTWARE ENGINEER", "FULL-STACK", "FRONTEND", "BACKEND", "AI / ML", "LLMS", "OPEN TO WORK"];
+export const STATEMENT =
+  "I'm a software engineer who builds web applications end to end, with a focus on the parts users never see: clean APIs, sensible data models and systems that hold up in production. Now I’m learning to build with AI, too.";
 
-export const FACTS = [
-  { k: "Studying", v: "B.Tech CSE, DSU" },
-  { k: "CGPA", v: "8.81" },
-  { k: "Graduating", v: "2027" },
-  { k: "Based in", v: "Bengaluru" },
+export const TIMELINE = [
+  { when: "Before code", title: "The spark", text: "Anime streaming sites that kept breaking made me want to build better ones." },
+  { when: "2023", title: "Started B.Tech CSE", text: "Dayananda Sagar University, Bengaluru. CGPA 8.81 so far." },
+  { when: "Oct 2024", title: "First internship", text: "Data Annotator Intern at IITM Pravartak, preparing legal text and speech data for NLP models." },
+  { when: "2025", title: "Coastly", text: "Team blockchain platform for blue carbon credits, with a co-authored research paper." },
+  { when: "2026", title: "Shipped StashIT", text: "My file-sharing app went live for real users." },
+  { when: "2027", title: "Graduating", text: "Looking for SDE roles: full-stack, backend, frontend or forward deployed.", now: true },
 ];
 
-export const ROUTE = [
-  { n: "1", when: "2023", k: "Dayananda Sagar University", v: "B.Tech CSE" },
-  { n: "2", when: "2024", k: "IITM Pravartak", v: "Data annotator intern" },
-  { n: "3", when: "2026", k: "Springer published", v: "Co-authored paper, IDBA 2026" },
-  { n: "4", when: "Present", k: "Your team", v: "Ready to join. Let’s talk." },
-];
-
-export type Link = { k: string; href: string };
-
-export type Project = {
-  slug: string;
-  n: string;
-  year: string;
-  crew: string;
-  name: string;
-  /** Placeholder label shown in the hover preview until `image` is set. */
-  shot: string;
-  /** Path under /public, e.g. "/shots/registry.png". */
-  image?: string;
-  bg: string;
-  fg: string;
-  blurb: string;
-  stack: string[];
-  proofs: Link[];
-};
-
-// TODO: real repo URLs and the Springer paper URL
-export const PROJECTS: Project[] = [
-  {
-    slug: "blue-carbon-registry",
-    n: "01",
-    year: "2025",
-    crew: "Group project",
-    name: "Blue Carbon Registry",
-    shot: "registry dashboard screenshot",
-    bg: "#C8232C",
-    fg: "#FFF3D6",
-    blurb:
-      "A blockchain registry and MRV system issuing tamper-proof carbon credits for blue carbon restoration, across four independently hosted services.",
-    stack: ["Solidity", "React", "FastAPI", "Node.js", "Earth Engine"],
-    proofs: [
-      { k: "Repo", href: GITHUB },
-      { k: "Paper", href: "#" },
-    ],
-  },
-  {
-    slug: "stashit",
-    n: "02",
-    year: "2026",
-    crew: "Solo · in progress",
-    name: "StashIt",
-    shot: "stashit screenshot",
-    bg: "#FFF3D6",
-    fg: "#1B1512",
-    blurb:
-      "No-signup file sharing behind a title and a password. Files travel straight from the browser to Cloudflare R2 and delete themselves when the stash expires.",
-    stack: ["React", "FastAPI", "MongoDB", "Cloudflare R2", "Docker"],
-    proofs: [{ k: "Repo", href: GITHUB }],
-  },
-];
-
-export type Decision = { k: string; chose: string; over: string; why: string };
-
-/** Every field after `k` is optional and renders in this order. */
-export type CaseSection = {
-  k: string;
-  v?: string;
-  /** Path under /public plus its intrinsic size. */
-  image?: { src: string; alt: string; width: number; height: number };
-  points?: { k?: string; v: string }[];
-  numbered?: boolean;
-  decisions?: Decision[];
-  outro?: string;
-};
-
-export type CaseStudy = {
-  title: string;
-  year: string;
-  sub: string;
-  meta: { k: string; v: string }[];
-  body: CaseSection[];
-  proofs: Link[];
-  next: string;
-};
-
-// TODO: Springer paper URL and contract explorer URL
-export const CASES: Record<string, CaseStudy> = {
-  "blue-carbon-registry": {
-    title: "Blue Carbon Registry",
-    year: "2025",
-    sub: "A blockchain-based registry and MRV system issuing verifiable carbon credits for blue carbon ecosystem restoration.",
-    meta: [
-      { k: "Role", v: "Architecture & full-stack" },
-      { k: "Team", v: "Group project" },
-      { k: "Chain", v: "Polygon Amoy" },
-      { k: "Published", v: "Springer, IDBA 2026" },
-    ],
-    body: [
-      {
-        k: "Architecture",
-        v: "Architected and deployed the platform across four independently hosted services (frontend, ML pipeline, Node.js API, smart contracts), applying separation-of-concerns and modular design patterns while documenting the system architecture.",
-      },
-      {
-        k: "Smart contracts",
-        v: "Designed and deployed ERC-721 smart contracts in Solidity on the Polygon Amoy Testnet to issue verifiable, tamper-proof carbon credit tokens for blue carbon ecosystem restoration projects.",
-      },
-      {
-        k: "MRV pipeline",
-        v: "Built a full-stack MRV pipeline (React/Vite frontend, FastAPI + Node.js backend) automating carbon-credit validation through REST-based inter-process communication between services.",
-      },
-      {
-        k: "ML pipeline",
-        v: "Developed a Google Earth Engine ML pipeline with a custom centroid classifier to estimate carbon sequestration from satellite data, feeding results on-chain for credit issuance. Co-authored the research paper, published at Springer (IDBA 2026).",
-      },
-    ],
-    proofs: [
-      { k: "Repository", href: GITHUB },
-      { k: "Springer paper", href: "#" },
-      { k: "Contract on explorer", href: "#" },
-    ],
-    next: "stashit",
-  },
-  // TODO: Results section (real numbers only), screenshots and live site link after launch
-  stashit: {
-    title: "StashIt",
-    year: "2026",
-    sub: "Password-protected file sharing with no sign-up. Pick a title and a password, drop in up to 100 MB of files, and anyone who knows both can open the stash until it expires.",
-    meta: [
-      { k: "Role", v: "Solo: design, backend, frontend, deploy" },
-      { k: "Stack", v: "React, FastAPI, MongoDB, Cloudflare R2, Docker" },
-      { k: "Type", v: "Full-stack web app" },
-      { k: "Status", v: "v1 in development" },
-    ],
-    body: [
-      {
-        k: "The problem",
-        v: "Getting a file onto a device you don’t own usually means signing in somewhere you’d rather stay out of. As a student I hit this constantly: a college lab PC, a friend’s laptop, the computer at a print shop. Every usual route carries a cost.",
-        points: [
-          { v: "Email and Google Drive ask you to sign in on a shared machine and remember to sign out." },
-          { v: "WhatsApp Web asks you to scan a QR code with your phone on someone else’s computer." },
-          { v: "Pen drives get lost, carry viruses and are banned in some labs." },
-          { v: "Public upload sites hand you long random links that are painful to type on another device." },
-        ],
-        outro:
-          "dontpad already solves this for text: type a name and a shared page appears, no account needed. StashIt brings that idea to files and puts a password in front of them.",
-      },
-      {
-        k: "Goals",
-        numbered: true,
-        points: [
-          { v: "Share files by remembering two things: a title and a password." },
-          { v: "Skip accounts and sign-up entirely, on any browser." },
-          { v: "Delete files automatically, so nothing sensitive lingers." },
-          { v: "Hold up on the public internet as a real, deployed product." },
-        ],
-      },
-      {
-        k: "Constraints",
-        points: [
-          { v: "One developer on a student budget, so hosting has to stay cheap." },
-          { v: "An anonymous public upload site invites abuse and password guessing, so security shaped the design from the first line of code." },
-          { v: "Uploads of up to 100 MB must leave the backend fast and stable." },
-        ],
-      },
-      {
-        k: "The solution",
-        v: "The whole flow lives in one form: enter a title and a password, then create or open a stash.",
-        numbered: true,
-        points: [
-          { k: "Create", v: "Pick a unique title and a password. A taken title gets flagged right away." },
-          { k: "Fill", v: "Drag in files up to 100 MB in total, choose a lifetime from 1 hour to 7 days, and optionally switch on burn after read." },
-          { k: "Share", v: "Tell the other person the title and password, or type them yourself on another device." },
-          { k: "Open", v: "Anyone with the credentials can download, add or delete files and extend the expiry." },
-          { k: "Disappear", v: "Everything is deleted when the timer runs out, or right after the first download for a burn stash." },
-        ],
-      },
-      {
-        k: "Architecture",
-        image: { src: "/stashit-architecture.svg", alt: "StashIt system architecture: the browser sends JSON to a FastAPI backend and uploads file bytes directly to Cloudflare R2", width: 760, height: 448 },
-        v: "The browser sends small JSON requests to the FastAPI backend, which checks rate limits, verifies the password and returns presigned URLs. File bytes then travel straight between the browser and Cloudflare R2. MongoDB keeps one document per stash, and a scheduled cleanup job clears expired files out of R2.",
-      },
-      {
-        k: "Key design decisions",
-        decisions: [
-          { k: "Where files live", chose: "Object storage on Cloudflare R2", over: "Server disk or the database", why: "Scales without filling the server and charges no egress fees, which suits a download-heavy app." },
-          { k: "How files move", chose: "Presigned URLs, browser to R2 directly", over: "Uploading through the backend", why: "The API handles only small JSON, so it stays fast and cheap to run." },
-          { k: "Database", chose: "MongoDB, one document per stash", over: "A relational schema", why: "A stash and its files are read and written together, and a TTL index handles expiry natively." },
-          { k: "Backend", chose: "FastAPI", over: "Spring Boot, Express", why: "Async I/O, built-in request validation and auto-generated API docs." },
-          { k: "Title identity", chose: "Unique titles for v1", over: "Title + password as a combined key", why: "Simpler to build and to explain. The combined key is planned for v2." },
-          { k: "Password storage", chose: "Argon2 hashes", over: "Plain text or fast hashes like SHA-256", why: "Deliberately slow to compute, which makes a leaked database expensive to crack." },
-          { k: "Sessions", chose: "Short-lived token scoped to one stash", over: "Sending the password on every request", why: "The password crosses the network once per visit." },
-        ],
-      },
-      {
-        k: "Technical challenges",
-        numbered: true,
-        points: [
-          {
-            k: "Enforcing 100 MB when files skip the backend",
-            v: "Uploads go straight to R2, so the API has no request body to measure. A three-point check covers it: space is reserved atomically before upload, the presigned URL rejects anything larger than declared, and the real size is verified afterwards. Unconfirmed reservations are released.",
-          },
-          {
-            k: "Expiring data in two places",
-            v: "MongoDB’s TTL index deletes stash documents on its own, with up to a minute of lag, and it has no view of R2. Every request also checks expires_at, a scheduled job deletes expired files, and an R2 lifecycle rule acts as a safety net.",
-          },
-          {
-            k: "Race conditions in shared editing",
-            v: "Two visitors can upload or delete at the same moment. MongoDB’s atomic operators ($push, $pull, and $inc with a conditional filter) change the file list and size counter in a single step, which keeps both correct under concurrent writes.",
-          },
-          {
-            k: "Burn after read with a working download",
-            v: "The first download atomically marks the stash as consumed. That locks everyone else out and gives the downloader a 10-minute window to finish before the files are deleted.",
-          },
-          {
-            k: "Brute-force guessing on an anonymous site",
-            v: "Passwords are hashed with Argon2, and attempts are rate-limited per stash and per IP, with a cooldown after 5 failed tries.",
-          },
-        ],
-      },
-      {
-        k: "What I learned",
-        points: [
-          { v: "Design the data flow before writing code. Deciding where bytes travel shaped the whole architecture." },
-          { v: "Security for anonymous apps: password hashing, rate limiting, and size limits enforced on the server." },
-          { v: "Concurrency handled through atomic database operations, with no read-then-write steps." },
-          { v: "Shipping: Docker, environment secrets, CI, and running a real app on the public internet." },
-        ],
-      },
-      {
-        k: "Next, in v2",
-        points: [
-          { v: "Same title with different passwords as separate stashes, using a key derived from both." },
-          { v: "Encryption in the browser, so files stay unreadable to the server as well." },
-          { v: "Download all as ZIP, QR code sharing and file previews." },
-        ],
-      },
-    ],
-    proofs: [{ k: "Repository", href: GITHUB }],
-    next: "blue-carbon-registry",
-  },
-};
-
-export const EXPERIENCE = {
-  tag: "Internship",
-  org: "IITM Pravartak Technologies Foundation",
-  role: "Data Annotator Intern · Oct 2024 – Apr 2025 · Remote",
-  bullets: [
-    "Verified and corrected text extracted from Supreme Court legal documents by cross-referencing original PDFs with structured datasets for NLP model training pipelines.",
-    "Corrected audio transcription errors by reviewing recordings and validating corresponding transcripts for speech-to-text training data.",
-    "Maintained data integrity across large annotation batches, improving dataset reliability for downstream machine-learning tasks.",
+export const STACK = {
+  languages: ["Java", "Python", "JavaScript", "TypeScript", "C"],
+  primary: "Java",
+  groups: [
+    { title: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Vite"] },
+    { title: "Backend", items: ["Node.js", "Express", "FastAPI", "REST APIs"] },
+    { title: "Databases", items: ["MongoDB", "PostgreSQL", "MySQL"] },
+    { title: "Tools", items: ["Git and GitHub", "Docker", "Postman", "Linux"] },
   ],
+  exploring: ["AI and ML", "LLMs", "Spring Boot"],
 };
 
-export const SKILLS = [
-  { k: "Languages", items: ["Java", "Python", "JavaScript", "HTML", "CSS"] },
-  { k: "Frameworks", items: ["React.js", "Next.js", "Node.js", "FastAPI", "Tailwind CSS"] },
-  { k: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB"] },
-  { k: "Tools", items: ["Git", "GitHub", "Docker", "Postman", "Unit testing"] },
-  { k: "Learning", items: ["AI / ML", "LLMs", "Forward deployed engineering"] },
+export const INTERESTS = [
+  { title: "Yakshagana", img: "/interests/yakshagana.jpg", text: "I have performed this coastal Karnataka dance-drama since childhood: rhythm, costume and live improvisation on stage." },
+  { title: "Souls games", img: "/interests/souls.jpg", text: "Die, learn the pattern, try again. Honestly the same loop I use for LeetCode." },
+  { title: "Anime and manhwa", img: "/interests/anime.svg", text: "Too many series and never a tracker that works, which is why I am building one." },
+  { title: "Drawing", img: "/interests/drawing.svg", text: "Learning to sketch, slowly and with a lot of erasing. It made me fussier about spacing and layout." },
+  { title: "Making games", img: "/interests/games.svg", text: "The long-term dream: a game of my own, with a world worth exploring." },
 ];
 
-export type Interest = { icon: string | "skull"; v: string; note: string; bg: string; fg: string; rot: number };
-
-export const INTERESTS: Interest[] = [
-  { icon: "🎭", v: "Yakshagana", note: "Traditional theatre from coastal Karnataka. Dance, live music and improvised dialogue, all night long.", bg: "#C8232C", fg: "#FFF3D6", rot: -2 },
-  { icon: "skull", v: "Anime", note: "One Piece above everything else. It’s where this site gets its red and yellow.", bg: "#FFF3D6", fg: "#1B1512", rot: 1.5 },
-  { icon: "🎮", v: "Games", note: "Long single-player games, and reading about how they were made.", bg: "#1B1512", fg: "#FFF3D6", rot: -1 },
-  { icon: "📖", v: "Manga, manhwa & webnovels", note: "Always a few chapters into something.", bg: "#FFF3D6", fg: "#1B1512", rot: 1 },
-  { icon: "✏️", v: "Trying to draw", note: "Still practising, and slowly getting better.", bg: "#C8232C", fg: "#FFF3D6", rot: -1.5 },
-  { icon: "🧠", v: "Learning new skills", note: "Picking up something new and trying to get a little smarter every week.", bg: "#1B1512", fg: "#FFF3D6", rot: 2 },
-];
-
-export const CONTACT_LINKS: Link[] = [
-  { k: "GitHub", href: GITHUB },
-  { k: "LinkedIn", href: LINKEDIN },
-  { k: "Résumé", href: RESUME },
+/** Home page project cards, in order. Each id matches a case study and a visual in components/ProjectVisual.tsx. */
+export const PROJECTS = [
+  {
+    id: "stashit", name: "StashIT", className: "p1", tag: "Live",
+    blurb: "File sharing with no sign-up. Name a stash, set a password, drop in up to 100 MB. It deletes itself when the timer runs out, or right after the first download if you want.",
+    stack: ["React", "Node.js", "Express", "MongoDB", "Cloudflare R2"],
+  },
+  {
+    id: "coastly", name: "Coastly", className: "p2", tag: "Team project",
+    blurb: "Mangrove conservation meets carbon markets. Satellite data tracks coastal restoration and turns it into verifiable carbon credits on-chain. I tied the four layers together: frontend, backend, smart contracts and the ML service.",
+    stack: ["React", "Node.js", "Solidity", "Polygon", "Earth Engine"],
+  },
+  {
+    id: "nightcrew", name: "Night Crew", className: "p5", tag: "In progress",
+    blurb: "A team of AI agents that pays down tech debt while you sleep. It picks safe SonarQube issues from a repo, writes each fix, and opens a pull request only after the quality check passes. In the morning you get a report.",
+    stack: ["TypeScript", "Node.js", "AI agents", "SonarQube", "GitHub API"],
+  },
 ];

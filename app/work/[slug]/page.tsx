@@ -1,119 +1,93 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowIcon } from "@/components/Icons";
+import ProjectLinks from "@/components/ProjectLinks";
+import SequenceDiagram from "@/components/SequenceDiagram";
 import { CASES } from "@/lib/content";
-import Reveal from "@/components/Reveal";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return Object.keys(CASES).map((slug) => ({ slug }));
+  return CASES.map((c) => ({ slug: c.id }));
 }
 
-export async function generateMetadata(props: PageProps<"/work/[slug]">): Promise<Metadata> {
-  const { slug } = await props.params;
-  const c = CASES[slug];
-  return c ? { title: c.title, description: c.sub } : {};
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const c = CASES.find((x) => x.id === slug);
+  return c ? { title: `${c.name} case study · Manish S P`, description: c.summary } : {};
 }
 
-export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
-  const { slug } = await props.params;
-  const c = CASES[slug];
-  if (!c) notFound();
-  const next = CASES[c.next];
+export default async function CaseStudy({ params }: Props) {
+  const { slug } = await params;
+  const i = CASES.findIndex((x) => x.id === slug);
+  if (i < 0) notFound();
+  const c = CASES[i], nx = CASES[(i + 1) % CASES.length];
 
   return (
-    <main className="gutter min-h-screen bg-cream pt-[140px] pb-[100px] text-ink">
-      <article className="mx-auto max-w-[860px]">
-        <Link
-          href="/#projects"
-          className="inline-block rounded-full border-3 border-ink bg-yellow px-[18px] py-2.5 text-sm font-bold shadow-h4"
-        >
-          ← Back to projects
-        </Link>
-        <p className="mt-10 font-mono text-xs tracking-[.16em] text-red uppercase">Case study · {c.year}</p>
-        <h1 className="mt-3.5 animate-up font-display text-[clamp(44px,7vw,90px)] leading-[.95] font-normal [animation-duration:.7s]">
-          {c.title}
-        </h1>
-        <p className="mt-[22px] max-w-[30em] text-[21px] leading-normal font-medium text-pretty">{c.sub}</p>
-        <div className="mt-[34px] flex flex-wrap gap-2.5">
-          {c.meta.map((m) => (
-            <span key={m.k} className="rounded-full border-3 border-ink bg-white px-4 py-2.5 text-[15px]">
-              <span className="mr-2 font-mono text-[11px] tracking-[.1em] text-red uppercase">{m.k}</span>
-              <span className="font-bold">{m.v}</span>
-            </span>
-          ))}
-        </div>
-        <div className="mt-[52px] grid gap-5">
-          {c.body.map((s) => (
-            <Reveal key={s.k} duration={0.7}>
-              <section className="rounded-3xl border-3 border-ink bg-white p-[26px] shadow-h6">
-                <h2 className="mb-2.5 font-display text-2xl font-normal text-red">{s.k}</h2>
-                {s.image && (
-                  <Image
-                    src={s.image.src}
-                    alt={s.image.alt}
-                    width={s.image.width}
-                    height={s.image.height}
-                    unoptimized
-                    className="mb-4 h-auto w-full rounded-2xl border-3 border-ink"
-                  />
-                )}
-                {s.v && <p className="text-[17.5px] leading-[1.65] text-pretty">{s.v}</p>}
-                {s.points && (
-                  <ol className={`grid gap-3 ${s.v ? "mt-4" : ""}`}>
-                    {s.points.map((p, i) => (
-                      <li key={i} className="flex gap-3 text-[17.5px] leading-[1.65] text-pretty">
-                        <span className="mt-[3px] shrink-0 font-mono text-xs leading-[1.65] font-bold text-red">
-                          {s.numbered ? String(i + 1).padStart(2, "0") : "●"}
-                        </span>
-                        <span>
-                          {p.k && <strong className="font-bold">{p.k}. </strong>}
-                          {p.v}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {s.decisions && (
-                  <div className="mt-1 grid gap-3">
-                    {s.decisions.map((d) => (
-                      <div key={d.k} className="rounded-2xl border-3 border-ink bg-cream p-4">
-                        <p className="font-mono text-[11px] tracking-[.1em] text-red uppercase">{d.k}</p>
-                        <p className="mt-1.5 text-[17px] leading-snug">
-                          <span className="font-bold">{d.chose}</span>
-                          <span className="opacity-60"> over {d.over}</span>
-                        </p>
-                        <p className="mt-1.5 text-[16px] leading-[1.6] text-pretty">{d.why}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {s.outro && <p className="mt-4 text-[17.5px] leading-[1.65] text-pretty">{s.outro}</p>}
+    <div className="csx page">
+      <div className="csx-bar"><b>Case study</b><Link className="csx-close" href="/#work">Back to projects</Link></div>
+      <main className="csx-in">
+        <header className={c.light ? "band lightink" : "band"} style={{ background: c.bg }}>
+          <div className="wrap">
+            <span className={c.tag === "Live" ? "ctag live" : "ctag"}>{c.tag === "Live" && <i />}{c.tag}</span>
+            <h1>{c.name}</h1>
+            <p className="sum">{c.summary}</p>
+            <ProjectLinks id={c.id} />
+            <dl className="meta">{c.meta.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          </div>
+        </header>
+
+        <div className="wrap" style={{ "--acc": c.acc } as React.CSSProperties}>
+          {c.video && (
+            <section>
+              <p className="kick">Product video</p><h2>See it in action.</h2>
+              <figure className="demo">
+                <video controls playsInline preload="metadata" poster={c.video.poster} aria-label={c.video.label}>
+                  <source src={c.video.src} type="video/mp4" />
+                </video>
+              </figure>
+            </section>
+          )}
+
+          {c.wip ? (
+            <section>
+              <p className="kick">Overview</p>
+              <div className="cgrid"><div><h3>The problem</h3><p>{c.problem}</p></div></div>
+              <div className="wipnote" role="note"><span className="wipdot" aria-hidden="true" /><div><b>Work in progress</b><p>{c.wip}</p></div></div>
+            </section>
+          ) : (
+            <>
+              <section>
+                <p className="kick">Overview</p>
+                <div className="cgrid">
+                  <div><h3>The problem</h3><p>{c.problem}</p></div>
+                  <div><h3>The approach</h3><p>{c.approach}</p></div>
+                  <div><h3>My role</h3><p>{c.role}</p></div>
+                </div>
+                <ul className="chips">{c.stack.map((s) => <li key={s}>{s}</li>)}</ul>
               </section>
-            </Reveal>
-          ))}
+              <section>
+                <p className="kick">Architecture</p><h2>How it works.</h2>
+                <SequenceDiagram lanes={c.lanes} steps={c.steps} caption={c.cap} />
+              </section>
+              <section>
+                <p className="kick">Takeaways</p><h2>{c.learnTitle ?? "Decisions and lessons."}</h2>
+                <ul className="learn">{c.learn.map((l) => <li key={l}>{l}</li>)}</ul>
+              </section>
+            </>
+          )}
+
+          <Link className="next" href={`/work/${nx.id}`} style={{ "--nbg": nx.bg } as React.CSSProperties} aria-label={`Next case study: ${nx.name}`}>
+            <span className="nx-bg" aria-hidden="true" />
+            <span className="nx-txt"><span>Next case study</span><b>{nx.name}</b><em>{nx.summary}</em></span>
+            <span className="nx-arrow" aria-hidden="true"><ArrowIcon /></span>
+          </Link>
+          <p className="cfoot">Manish S P, case studies</p>
         </div>
-        <div className="mt-[34px] flex flex-wrap gap-3">
-          {c.proofs.map((l) => (
-            <a
-              key={l.k}
-              href={l.href}
-              target="_blank"
-              rel="noopener"
-              className="rounded-full border-3 border-ink bg-red px-5 py-3 text-sm font-bold text-cream shadow-h4"
-            >
-              {l.k} ↗
-            </a>
-          ))}
-        </div>
-        <Link
-          href={`/work/${c.next}`}
-          className="mt-14 flex w-full items-center justify-between gap-5 rounded-[28px] border-3 border-ink bg-yellow px-[30px] py-[26px] text-left shadow-h7 transition-[translate,rotate] duration-300 ease-spring hover:-translate-y-1 hover:-rotate-1"
-        >
-          <span className="font-display text-[clamp(24px,3vw,34px)]">{next.title}</span>
-          <span className="font-bold whitespace-nowrap">Next project →</span>
-        </Link>
-      </article>
-    </main>
+      </main>
+    </div>
   );
 }

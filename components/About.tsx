@@ -1,31 +1,47 @@
-import { FACTS } from "@/lib/content";
-import Reveal from "./Reveal";
+"use client";
+import { useEffect, useRef } from "react";
+import { STATEMENT, TIMELINE } from "@/lib/content";
+import { clamp } from "@/lib/useClock";
 
+const words = STATEMENT.split(" ");
+
+/** Words light up as you read; the timeline fills as you scroll past it. */
 export default function About() {
+  const st = useRef<HTMLParagraphElement>(null);
+  const tl = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    let tick = false;
+    const frame = () => {
+      tick = false;
+      const vh = innerHeight, s = st.current, t = tl.current;
+      if (!s || !t) return;
+      const r = s.getBoundingClientRect();
+      const n = Math.round(clamp((vh * 0.8 - r.top) / (r.height + vh * 0.35)) * words.length);
+      [...s.children].forEach((w, i) => w.classList.toggle("on", i < n));
+      const tr = t.getBoundingClientRect(), tp = clamp((vh * 0.85 - tr.top) / (tr.height + vh * 0.25));
+      t.style.setProperty("--prog", String(tp));
+      [...t.children].forEach((li, i) => li.classList.toggle("on", i / (t.children.length - 1) <= tp + 0.001));
+    };
+    const onScroll = () => { if (!tick) { tick = true; requestAnimationFrame(frame); } };
+    frame();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); };
+  }, []);
+
   return (
-    <section id="about" className="gutter -mt-[30px] bg-yellow pt-[140px] pb-[130px] text-ink">
-      <div className="mx-auto max-w-[1160px]">
-        <p className="label text-red">01 · About</p>
-        <Reveal>
-          <h2 className="mt-[22px] max-w-[17em] font-display text-[clamp(30px,4.6vw,64px)] leading-[1.02] font-normal tracking-[-.01em] text-balance">
-            I&apos;m <span className="rounded-[.18em] bg-red px-[.18em] text-yellow">Manish</span>, a computer science
-            student at{" "}
-            <span className="text-red underline decoration-[.08em] underline-offset-[.12em]">
-              Dayananda Sagar University
-            </span>
-            . I build across the full stack and I&apos;m currently learning AI and LLMs.
-          </h2>
-        </Reveal>
-        <div className="mt-[46px] flex flex-wrap gap-3">
-          {FACTS.map((f) => (
-            <Reveal key={f.k} duration={0.6}>
-              <div className="flex items-baseline gap-2.5 rounded-full border-3 border-ink bg-cream px-5 py-3.5 shadow-h5 transition-[rotate,scale] duration-300 ease-spring hover:-rotate-3 hover:scale-[1.04]">
-                <span className="font-mono text-[11px] tracking-[.12em] text-red uppercase">{f.k}</span>
-                <span className="text-lg font-bold">{f.v}</span>
-              </div>
-            </Reveal>
+    <section className="about" id="about">
+      <div className="wrap">
+        <p className="kick">About</p>
+        <p className="statement" ref={st}>
+          {words.map((w, i) => <span className="w" key={i}>{w}{i < words.length - 1 ? " " : ""}</span>)}
+        </p>
+        <ol className="tl" ref={tl}>
+          {TIMELINE.map((t) => (
+            <li key={t.title} className={t.now ? "now" : undefined}><span className="when">{t.when}</span><b>{t.title}</b><p>{t.text}</p></li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
